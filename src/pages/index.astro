@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProofStrip from '../components/ProofStrip.astro';
+import Clients from '../components/Clients.astro';
+import Journey from '../components/Journey.astro';
+import Services from '../components/Services.astro';
+import Stations from '../components/Stations.astro';
+import AboutTeaser from '../components/AboutTeaser.astro';
+import Guide from '../components/Guide.astro';
+import Contact from '../components/Contact.astro';
+import RouteLine from '../components/RouteLine.astro';
+import HeroPreload from '../components/HeroPreload.astro';
+---
+<Base
+  title="Helen Trade International · Customs clearing and transport, Bangladesh"
+  hero="photo"
+  description="One of Bangladesh’s largest C&F agents: licensed customs clearing at Chattogram, Dhaka airport, ICD Kamalapur and Pangaon, with our own transport to your door."
+>
+  <Fragment slot="head"><HeroPreload /></Fragment>
+  <Hero />
+  <RouteLine id="a" h={150} d="M260 0C260 70 500 30 610 85S760 140 720 150" pin={[720, 150]} />
+  <ProofStrip />
+  <Clients />
+  <Journey />
+  <Services />
+  <Stations />
+  <AboutTeaser />
+  <Guide />
+  <RouteLine id="c" h={140} d="M480 0C500 70 720 30 820 85S980 130 1010 140" pin={[1010, 140]} end="flat" />
+  <Contact />
+</Base>

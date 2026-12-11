@@ -1,0 +1,432 @@
+---
+import { clients, memberships, finder } from '../data/site';
+import Pic from './Pic.astro';
+/*
+  Clients and partners (round 6): one continuous deep-indigo night band, in the cinematic language of the rest
+  of the home page. The proof strip's hull sits over its top edge; its own bottom edge bellies out onto the paper.
+  - Head: big headline in paper type.
+  - Logo board: a borderless departures board on the band. Tiles flap open one by one as it scrolls in, then a
+    name ticks over now and then. Names are typographic wordmarks until Helen supplies each logo and permission;
+    empty tiles say so (they read as placeholders, never as clients). A mono ticker of client types runs below.
+  - Sectors: four full-bleed photo panels in natural colour, type over a gradient. On desktop they form an
+    accordion: the open panel follows the scroll (and hover or keyboard focus), and its key documents (from the
+    finder checklists in site data) rise in as it opens. Tablet and phone (round 7): a horizontal scroll-snap rail
+    of tall full-bleed cards with a peek of the next one, a 01/04 counter, prev/next buttons and a progress bar;
+    the cards ease up to full size and their photos drift as they slide (transform and opacity only, small layers).
+  - Quote: set big like the hero statement, words lighting as it scrolls; clearly a placeholder (marker, no name).
+  - Figures: huge mono numerals like the proof strip, counting up once in view; CONFIRM where Helen must check.
+  - Member of: one quiet line (CONFIRM, as before).
+  Reduced motion or no JS: everything static, first sector open on desktop.
+*/
+const since = 1986;
+const years = new Date().getFullYear() - since;
+const sectors = [
+  { t: 'Garments and textiles', d: 'Fabric, trims and accessories brought in under bond for export orders.', art: 'sector-garments',
+    list: finder.import.rmg, docs: ['Back-to-back LC', 'Bond licence', 'UD'] },
+  { t: 'Machinery and projects', d: 'Capital machinery and project cargo, with the approvals that unlock concessionary duty.', art: 'sector-machinery',
+    list: finder.import.machinery, docs: ['BIDA approval', 'Technical spec', 'LC copy'] },
+  { t: 'Construction and real estate', d: 'Steel, fittings and building materials for developers and contractors.', art: 'sector-construction',
+    list: finder.import.commercial, docs: ['LC and LCA', 'IRC', 'Certificate of origin'] },
+  { t: 'Trading and consumer goods', d: 'Commercial imports under LC, through the seaport or the airport.', art: 'sector-trading',
+    list: finder.import.commercial, docs: ['LC and LCA', 'IRC', 'Insurance cover note'] },
+];
+const figures = [
+  { to: years, label: `years clearing for importers and exporters, since ${since}`, confirm: true },
+  { to: sectors.length, label: 'industries whose paperwork we know line by line', confirm: false },
+  { to: memberships.length, label: 'customs agents’ associations we belong to', confirm: true },
+];
+const quote = 'A client’s own words about a clearance we handled will go here, once they agree to be named.'.split(' ');
+const ticker = ['Importers', 'Exporters', 'Developers', 'Garment makers', 'Traders', 'Manufacturers', 'Project contractors'];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="clients" id="clients" aria-labelledby="clients-title" data-pause>
+  <div class="wrap">
+    <div class="cl-head">
+      <p class="eyebrow">Clients and partners</p>
+      <h2 id="clients-title">Trusted by importers, exporters and developers across Bangladesh.</h2>
+      <p class="cl-head__lede">One of the country’s largest C&amp;F agents, clearing for garment makers, traders, manufacturers and construction companies. <span class="confirm">logos and permission</span></p>
+    </div>
+
+    <!-- logo board -->
+    <div class="board">
+      <ul class="board__grid" aria-label="Clients">
+        {clients.map((c, i) => (
+          <li class:list={['tile', c.name ? `tile--${c.style}` : 'tile--empty']} style={`--i:${i}`}>
+            <div class="tile__flap">
+              {c.name
+                ? <span class="tile__name">{c.name}</span>
+                : <span class="tile__ph"><span class="tile__plus" aria-hidden="true"></span><span class="tile__lab">Client logo</span><span class="tile__note">awaiting permission</span></span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="board__ticker" aria-hidden="true">
+        <div class="board__run">
+          {[0, 1].map(() => ticker.map((t) => <span>{t}</span>))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- sectors: full-bleed photo panels -->
+  <div class="secs-wrap">
+    <div class="secs__top wrap">
+      <p class="eyebrow">Who we clear for</p>
+      <div class="secs__nav">
+        <span class="secs__count mono" aria-hidden="true"><span class="secs__cur">01</span> / {pad(sectors.length)}</span>
+        <button type="button" class="secs__btn" data-dir="-1" aria-label="Previous industry" disabled><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></button>
+        <button type="button" class="secs__btn" data-dir="1" aria-label="Next industry"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg></button>
+      </div>
+    </div>
+    <ul class="secs" aria-label="Industries">
+      {sectors.map((s, i) => (
+        <li class:list={['sec', { 'is-active': i === 0 }]} style={`--i:${i}`} tabindex="0" aria-labelledby={`sec-t-${i}`}>
+          <Pic name={s.art} alt="" sizes="(min-width: 1000px) 56vw, (min-width: 700px) 50vw, 100vw" class="sec__img" />
+          <span class="sec__shade" aria-hidden="true"></span>
+          <span class="sec__v" aria-hidden="true"><span class="sec__n">{pad(i + 1)}</span>{s.t}</span>
+          <div class="sec__body">
+            <span class="sec__n" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="sec__t" id={`sec-t-${i}`}>{s.t}</h3>
+            <p class="sec__d">{s.d}</p>
+            <ul class="sec__docs" aria-label="Key documents">
+              {s.docs.map((d, j) => <li style={`--j:${j}`}>{d}</li>)}
+              <li class="sec__more" style={`--j:${s.docs.length}`}>+{s.list.length - s.docs.length} more on our draft checklist</li>
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="secs__bar wrap" aria-hidden="true"><span class="secs__track"><span class="secs__thumb" style={`width:${100 / sectors.length}%`}></span></span></div>
+  </div>
+
+  <div class="wrap">
+    <!-- quote: a placeholder, set like the hero statement -->
+    <figure class="vq">
+      <span class="vq__mark" aria-hidden="true">“</span>
+      <blockquote>
+        <p class="vq__p">{quote.map((w, j) => <><span class="qw" style={`--j:${j}`}>{w}</span>{' '}</>)}</p>
+      </blockquote>
+      <figcaption><span class="vq__rule" aria-hidden="true"></span><span class="vq__who">Client name, role, company</span><span class="confirm">placeholder, no quote yet</span></figcaption>
+    </figure>
+
+    <!-- figures -->
+    <ul class="nums">
+      {figures.map((f) => (
+        <li>
+          <span class="nums__n" data-to={f.to}>{f.to}</span>
+          <span class="nums__l">{f.label}{f.confirm && <span class="confirm">confirm</span>}</span>
+        </li>
+      ))}
+    </ul>
+
+    <p class="members">
+      <span class="eyebrow">Member of</span>
+      {memberships.map((m, i) => <>{i > 0 && <span class="members__dot" aria-hidden="true">·</span>}<span>{m.name}</span></>)}
+      <span class="confirm">confirm</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  const motion = document.documentElement.classList.contains('motion');
+
+  // Figures count up once in view (motion only); the final numbers are in the HTML.
+  if (motion) {
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const to = Number(el.dataset.to);
+      const t0 = performance.now();
+      const dur = 1100 + Math.min(to, 60) * 12;
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = String(Math.round(to * ease(k)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    document.querySelectorAll<HTMLElement>('.clients [data-to]').forEach((el) => io.observe(el));
+  }
+
+  // Sector accordion (desktop): hover or keyboard focus opens a panel; otherwise the open panel follows the scroll.
+  const row = document.querySelector<HTMLElement>('.clients .secs');
+  if (row) {
+    const items = [...row.querySelectorAll<HTMLElement>('.sec')];
+    const wide = matchMedia('(min-width: 1000px)');
+    let held = false;
+    let cur = 0;
+    const set = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      items.forEach((el, j) => el.classList.toggle('is-active', j === i));
+    };
+    items.forEach((el, i) => {
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; set(i); } });
+      el.addEventListener('focusin', () => { held = true; set(i); });
+      el.addEventListener('focusout', () => { held = false; });
+    });
+    row.addEventListener('pointerleave', () => { held = false; });
+    if (motion) {
+      let raf = 0;
+      const follow = () => {
+        raf = 0;
+        if (held || !wide.matches) return;
+        const r = row.getBoundingClientRect();
+        const p = (innerHeight - r.top) / (innerHeight + r.height);       // 0 entering .. 1 leaving
+        set(Math.max(0, Math.min(items.length - 1, Math.floor(((p - 0.3) / 0.42) * items.length))));
+      };
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(follow); }, { passive: true });
+      follow();
+    }
+
+    // Rail (tablet and phone): counter, progress thumb and prev/next buttons follow the rail's own scroll.
+    const curEl = document.querySelector<HTMLElement>('.clients .secs__cur');
+    const thumb = document.querySelector<HTMLElement>('.clients .secs__thumb');
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('.clients .secs__btn')];
+    let rraf = 0;
+    let shown = -1;
+    const sync = () => {
+      rraf = 0;
+      const max = row.scrollWidth - row.clientWidth;
+      const p = max > 0 ? Math.min(1, Math.max(0, row.scrollLeft / max)) : 0;
+      if (thumb) thumb.style.transform = `translateX(${(p * (items.length - 1) * 100).toFixed(2)}%)`;
+      const i = Math.round(p * (items.length - 1));
+      if (i !== shown && curEl) { shown = i; curEl.textContent = String(i + 1).padStart(2, '0'); }
+      if (btns[0]) btns[0].disabled = p < 0.02;
+      if (btns[1]) btns[1].disabled = p > 0.98;
+    };
+    row.addEventListener('scroll', () => { if (!rraf) rraf = requestAnimationFrame(sync); }, { passive: true });
+    addEventListener('resize', () => { if (!rraf) rraf = requestAnimationFrame(sync); });
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const step = items[1] ? items[1].offsetLeft - items[0].offsetLeft : row.clientWidth;
+      row.scrollBy({ left: Number(b.dataset.dir) * step, behavior: motion ? 'smooth' : 'auto' });
+    }));
+    sync();
+  }
+</script>
+
+<style>
+  .clients {
+    --band: #0E1628;
+    --hair: rgb(243 238 226 / 0.13);
+    --arc: clamp(1.5rem, 0.9rem + 2.8vw, 3.75rem);
+    position: relative;
+    z-index: 0;                                   /* the proof strip's hull overlaps our top edge */
+    background: var(--band);
+    color: var(--on-dark);
+    padding-block: calc(var(--hull) + clamp(3.5rem, 2rem + 5vw, 7rem)) calc(var(--arc) + clamp(3.5rem, 2rem + 4vw, 6rem));
+    overflow: clip;                               /* clip, not hidden: hidden would make this the scroller of every view timeline inside */
+    /* bottom edge bellies out onto the paper, like the hull bands */
+    -webkit-mask:
+      bottom / 100% calc(var(--arc) + 3px) no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3 100 43' preserveAspectRatio='none'%3E%3Cpath d='M0 -3V0Q50 80 100 0V-3Z'/%3E%3C/svg%3E"),
+      top / 100% calc(100% - var(--arc) + 1px) no-repeat linear-gradient(#000, #000);
+            mask:
+      bottom / 100% calc(var(--arc) + 3px) no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3 100 43' preserveAspectRatio='none'%3E%3Cpath d='M0 -3V0Q50 80 100 0V-3Z'/%3E%3C/svg%3E"),
+      top / 100% calc(100% - var(--arc) + 1px) no-repeat linear-gradient(#000, #000);
+  }
+  :global([data-theme='dark']) .clients { --band: #0A1120; }
+  .clients .eyebrow { color: var(--signal); }
+  .clients .confirm { color: var(--on-dark-2); border-color: rgb(201 209 205 / 0.6); }
+  .clients :focus-visible { outline-color: var(--signal); }
+
+  /* ---------------------------------------------------------------- head */
+  .cl-head { display: grid; gap: 1.25rem; margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+  .cl-head h2 { font-size: var(--step-4); line-height: 1.02; letter-spacing: -0.035em; font-weight: 500; max-width: 14em; text-wrap: balance; }
+  .cl-head__lede { color: var(--on-dark-2); max-width: 34rem; font-size: var(--step-0); }
+  @media (min-width: 1000px) {
+    .cl-head { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; column-gap: 3rem; }
+    .cl-head .eyebrow { grid-column: 1 / -1; }
+  }
+
+  /* ---------------------------------------------------------------- logo board */
+  .board { view-timeline: --board block; }
+  .board__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+  @media (min-width: 800px) { .board__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 799px) { .tile:nth-child(n+5) { display: none; } }   /* phones: the three names and one empty tile */
+  .tile { perspective: 700px; min-height: clamp(7.5rem, 5rem + 6vw, 11rem); border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .tile__flap {
+    position: relative; height: 100%;
+    display: grid; place-items: center; text-align: center;
+    padding: 1rem 1.25rem;
+    color: var(--on-dark);
+    transform-origin: 50% 0;
+  }
+  .tile:not(.tile--empty) .tile__flap { background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015) 50%, rgb(0 0 0 / 0.1) 50.5%, rgb(0 0 0 / 0.02)); }
+  .tile:not(.tile--empty) .tile__flap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgb(0 0 0 / 0.5); box-shadow: 0 1px 0 rgb(255 255 255 / 0.04); }
+  .tile__name { position: relative; z-index: 1; }
+  .tile--sans .tile__name { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .tile--serif .tile__name { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.2rem, 0.9rem + 1vw, 1.75rem); font-style: italic; line-height: 1.15; }
+  .tile--caps .tile__name { font-family: var(--font-mono); font-size: clamp(0.8rem, 0.7rem + 0.35vw, 1.02rem); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.45; }
+  .tile__ph { display: grid; justify-items: center; gap: 0.3rem; color: rgb(243 238 226 / 0.5); }
+  .tile__lab { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; }
+  .tile__note { font-size: 0.72rem; color: rgb(243 238 226 / 0.6); }   /* 4.5:1 on the navy tile */
+  .tile__plus { width: 22px; height: 22px; border: 1.5px dashed rgb(243 238 226 / 0.34); border-radius: 50%; position: relative; margin-bottom: 0.2rem; }
+  .tile__plus::before, .tile__plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; background: rgb(243 238 226 / 0.55); translate: -50% -50%; }
+  .tile__plus::after { rotate: 90deg; }
+  .board__ticker {
+    overflow: hidden; border-bottom: 1px solid var(--hair);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .board__run { display: flex; width: max-content; padding: 0.95rem 0; }
+  .board__run span { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(243 238 226 / 0.62); padding-inline: 1.4rem; }
+  .board__run span::after { content: '·'; margin-left: 2.8rem; color: var(--signal); }
+
+  /* ---------------------------------------------------------------- sectors */
+  .secs-wrap { margin-top: clamp(4rem, 2.5rem + 5vw, 8rem); }
+  .secs__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .secs__nav { display: flex; align-items: center; gap: 0.5rem; }
+  .secs__count { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--on-dark-2); margin-right: 0.35rem; font-variant-numeric: tabular-nums; }
+  .secs__cur { color: var(--on-dark); }
+  .secs__btn {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgb(243 238 226 / 0.3); background: transparent; color: var(--on-dark); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+  }
+  .secs__btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .secs__btn:hover:not(:disabled) { background: rgb(243 238 226 / 0.1); }
+  .secs__btn:disabled { opacity: 0.3; cursor: default; }
+  .secs__bar { margin-top: 1.1rem; }
+  .secs__track { display: block; height: 2px; background: rgb(243 238 226 / 0.16); border-radius: 2px; overflow: hidden; }
+  .secs__thumb { display: block; height: 100%; background: var(--signal); border-radius: 2px; }
+  /* tablet and phone: horizontal scroll-snap rail, a peek of the next card */
+  @media (max-width: 999px) {
+    .secs {
+      --card: min(80vw, 24rem);
+      display: flex; gap: 10px;
+      overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+      padding-inline: var(--gutter);
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .secs::-webkit-scrollbar { display: none; }
+    .secs::after { content: ''; flex: 0 0 1px; }                    /* keeps the end padding when scrolled fully */
+    .sec {
+      flex: 0 0 var(--card); min-height: 0;
+      height: min(calc(var(--card) * 1.3), 74svh);
+      scroll-snap-align: start; scroll-snap-stop: always;
+      border-radius: 16px;
+    }
+    .sec > :global(picture) { inset: 0 -8%; }
+    .sec__t { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.6rem); }
+    .sec__d { font-size: 0.95rem; }
+  }
+  @media (min-width: 700px) and (max-width: 999px) { .secs { --card: min(58vw, 30rem); } }
+  @media (min-width: 1000px) { .secs__nav, .secs__bar { display: none; } }
+  .sec {
+    position: relative; isolation: isolate; overflow: clip;     /* clip: keeps the view timelines inside tied to the page scroll */
+    min-height: clamp(24rem, 62vw, 30rem);
+    border-radius: 14px;
+    background: #182238;
+    outline-offset: -4px;
+  }
+  .sec > :global(picture) { position: absolute; inset: 0; z-index: -2; }
+  .sec :global(.sec__img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .sec__shade {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgb(8 12 24 / 0.05) 25%, rgb(8 12 24 / 0.55) 58%, rgb(8 12 24 / 0.92) 100%),
+      linear-gradient(90deg, rgb(8 12 24 / 0.35), transparent 55%);
+  }
+  .sec__v { display: none; }
+  .sec__body {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: grid; gap: 0.6rem; justify-items: start;
+    padding: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
+  }
+  .sec__n { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; color: var(--signal); }
+  .sec__t { font-size: var(--step-3); line-height: 1; letter-spacing: -0.035em; font-weight: 500; max-width: 12em; text-wrap: balance; }
+  .sec__d { color: rgb(243 238 226 / 0.84); max-width: 30rem; font-size: var(--step-0); line-height: 1.4; }
+  .sec__docs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+  .sec__docs li {
+    font-family: var(--font-mono); font-size: 0.74rem; padding: 0.3rem 0.65rem; border-radius: 999px;
+    background: rgb(243 238 226 / 0.12); border: 1px solid rgb(243 238 226 / 0.24);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .sec__docs .sec__more { background: none; border-color: transparent; color: rgb(243 238 226 / 0.7); padding-inline: 0.2rem; }
+
+  /* desktop: accordion of tall panels, the open one wide */
+  @media (min-width: 1000px) {
+    .secs { display: flex; gap: 8px; padding-inline: 8px; height: clamp(32rem, 72vh, 42rem); }
+    .sec { flex: 1 1 0; min-width: 0; min-height: 0; cursor: default; }
+    .sec.is-active { flex-grow: 3.6; }
+    .sec :global(.sec__img) { scale: 1.08; filter: brightness(0.78) saturate(0.9); }
+    .sec.is-active :global(.sec__img) { scale: 1; filter: none; }
+    .sec__body { width: min(40rem, 100%); opacity: 0; translate: 0 18px; pointer-events: none; }
+    .sec.is-active .sec__body { opacity: 1; translate: 0 0; }
+    .sec__docs li { opacity: 0; translate: 0 8px; }
+    .sec.is-active .sec__docs li { opacity: 1; translate: 0 0; }
+    .sec__v {
+      display: flex; gap: 0.9rem; align-items: center;
+      position: absolute; left: 1.4rem; bottom: 1.6rem;
+      writing-mode: vertical-rl; rotate: 180deg;
+      font-size: var(--step-1); letter-spacing: -0.01em; white-space: nowrap;
+    }
+    .sec__v .sec__n { font-size: 0.78rem; }
+    .sec.is-active .sec__v { opacity: 0; }
+  }
+
+  /* ---------------------------------------------------------------- quote */
+  .vq { margin: clamp(5rem, 3rem + 6vw, 10rem) 0 0; display: grid; gap: 1.5rem; max-width: 64rem; view-timeline: --vq block; }
+  .vq__mark { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(5rem, 3rem + 6vw, 9rem); line-height: 0.5; height: 0.42em; color: var(--signal); }
+  .vq blockquote { margin: 0; }
+  .vq__p { font-size: clamp(1.9rem, 1rem + 3vw, 3.6rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; text-wrap: pretty; }
+  .vq figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; color: var(--on-dark-2); }
+  .vq__rule { width: 3rem; height: 1px; background: var(--signal); }
+  .vq__who { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(243 238 226 / 0.5); }
+
+  /* ---------------------------------------------------------------- figures */
+  .nums { display: grid; margin-top: clamp(4rem, 2.5rem + 5vw, 8rem); border-top: 1px solid var(--hair); }
+  .nums li { display: grid; gap: 0.6rem; align-content: start; padding: 2rem 0; border-bottom: 1px solid var(--hair); }
+  .nums__n { font-family: var(--font-mono); font-size: clamp(4.5rem, 2.2rem + 9vw, 10.5rem); line-height: 0.85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: var(--on-dark); }
+  .nums__l { color: var(--on-dark-2); font-size: var(--step-0); max-width: 20rem; }
+  @media (min-width: 900px) {
+    .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nums li { border-bottom: 0; padding: 2.75rem 2rem 1rem; border-left: 1px solid var(--hair); }
+    .nums li:first-child { border-left: 0; padding-left: 0; }
+  }
+
+  /* ---------------------------------------------------------------- memberships */
+  .members { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); color: var(--on-dark-2); font-size: var(--step--1); }
+  .members .eyebrow { margin-right: 0.5rem; }
+  .members__dot { color: var(--signal); }
+
+  /* ---------------------------------------------------------------- motion */
+  :global(html.motion) .board__run { animation: tick-run 48s linear infinite; }
+  :global(html.motion) .board:hover .board__run { animation-play-state: paused; }
+  :global(html.motion) .tile:not(.tile--empty) .tile__flap { animation: flap-tick 11s ease-in-out infinite; animation-delay: calc(var(--i) * 2.3s + 3s); }
+  :global(.is-off) .board__run, :global(.is-off) .tile__flap { animation-play-state: paused; }
+  @media (min-width: 1000px) {
+    :global(html.motion) .sec { transition: flex-grow 0.9s var(--ease); }
+    :global(html.motion) .sec :global(.sec__img) { transition: scale 1.2s var(--ease), filter 0.9s var(--ease); }
+    :global(html.motion) .sec__v { transition: opacity 0.3s var(--ease); }
+    :global(html.motion) .sec__body { transition: opacity 0.35s var(--ease), translate 0.35s var(--ease); }
+    :global(html.motion) .sec.is-active .sec__body { transition: opacity 0.6s var(--ease) 0.35s, translate 0.6s var(--ease) 0.35s; }
+    :global(html.motion) .sec__docs li { transition: opacity 0.3s var(--ease), translate 0.3s var(--ease); }
+    :global(html.motion) .sec.is-active .sec__docs li { transition: opacity 0.5s var(--ease) calc(0.6s + var(--j) * 0.09s), translate 0.5s var(--ease) calc(0.6s + var(--j) * 0.09s); }
+  }
+  @supports (animation-timeline: view()) {
+    :global(html.motion) .tile { animation: flap-in linear both; animation-timeline: --board; animation-range: entry calc(10% + var(--i) * 7%) entry calc(45% + var(--i) * 7%); }
+    @media (min-width: 1000px) {
+      :global(html.motion) .sec { animation: sec-in linear both; animation-timeline: view(); animation-range: entry calc(var(--i) * 5%) entry calc(60% + var(--i) * 5%); }
+    }
+    :global(html.motion) .qw { animation: qw-lit linear both; animation-timeline: --vq; animation-range: cover calc(12% + var(--j) * 0.9%) cover calc(28% + var(--j) * 0.9%); }
+    @media (max-width: 999px) {
+      /* on the rail: the card eases up to full size as it reaches the snap point; its photo drifts against the swipe */
+      :global(html.motion) .sec { animation: rail-card linear both; animation-timeline: view(inline); animation-range: cover 0% cover 100%; }
+      :global(html.motion) .sec > :global(picture) { animation: rail-px linear both; animation-timeline: view(inline); animation-range: cover 0% cover 100%; }
+      :global(html.motion) .secs-wrap { animation: rail-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+  }
+  @keyframes tick-run { to { transform: translateX(-50%); } }
+  @keyframes flap-in { from { opacity: 0; transform: perspective(700px) rotateX(-88deg); } 60% { opacity: 1; } to { opacity: 1; transform: perspective(700px); } }
+  @keyframes flap-tick { 0%, 90%, 100% { transform: none; } 93% { transform: rotateX(-72deg); filter: brightness(0.6); } 96% { transform: rotateX(8deg); } }
+  @keyframes sec-in { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes rail-card { 0% { transform: scale(0.92); opacity: 0.72; } 40%, 64% { transform: none; opacity: 1; } 100% { transform: scale(0.92); opacity: 0.72; } }
+  @keyframes rail-px { from { transform: translateX(6%); } to { transform: translateX(-6%); } }
+  @keyframes rail-in { from { opacity: 0; transform: translateX(14%); } to { opacity: 1; transform: none; } }
+  @keyframes qw-lit { from { opacity: 0.16; } to { opacity: 1; } }
+</style>
