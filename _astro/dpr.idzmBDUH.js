@@ -1,0 +1,1 @@
+var e=(e,t=2)=>Math.min(devicePixelRatio||1,document.documentElement.classList.contains(`lowfps`)?1:e?Math.min(1.5,t):t),t=e=>addEventListener(`helen-lowfps`,e,{once:!0});export{t as n,e as t};

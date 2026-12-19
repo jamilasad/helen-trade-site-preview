@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper.C_TS3VOc.js";/[?&]fps(=|&|$)/.test(location.search)&&e(()=>import(`./fpsmeter.DB7uIMw0.js`).then(e=>e.startFpsMeter()),[]);
