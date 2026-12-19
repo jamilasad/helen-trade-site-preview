@@ -1,0 +1,189 @@
+---
+/*
+  Lab partners round 3, F · "Yard visit" (merges into the ship and the journey).
+  A real 3D container yard, drawn with WebGL (no dependencies, like the journey's sea): every face is the site's own
+  photoreal container sprite, pre-tinted by scripts/lab_tints.py; the floor is a Codex pavement tile
+  (scripts/lab_yardfloor.py); the sky is the site's quay panorama; the quay cranes and trucks are the journey's own
+  top-down art. The camera starts low in an aisle between the stacks, where the partners' boxes stand with their marks
+  painted on; as the drone passes each one it is lit and its name comes up in focus brackets. The drone climbs, turns
+  and looks straight down on the whole area (a longer lens, as a real aerial shot), where a pin with each partner's
+  mark stands on one of their boxes out in the blocks. Round 8: it comes down onto one block (the rest of the yard
+  dims) where the boxes on show in the products section (StowUnfold) stand a tier higher, packed as yard boxes stand,
+  in the tiles' own grid and colours, and ends straight above them at the height that makes each exactly its tile.
+  The products section is pulled up under this one by WIN px and this stage fades out over it: the yard turns to sea
+  round the boxes, which then ease apart into their slots and open while the ship sails in (StowUnfold).
+  World: px, 24 px = 1 m. x along the aisle (the camera flies toward -x), y down, z across (the quay is at -z).
+  Reduced motion: one still view, not pinned. No WebGL or no JS: the site's yard photo under the heading.
+*/
+import PartnersHead from './PartnersHead.astro';
+import { boxes } from './parts';
+import { clientsBig } from '../../../data/site';
+
+const clients = boxes.map((b) => ({ name: b.name, logo: b.logo, ink: b.ink, tint: b.tint, more: !!b.more }));
+const named = clients.filter((c) => !c.more);
+// round 11: more of the busiest importers, by name on a box each in the neighbouring blocks (from the air only)
+const XT = ['hue-rotate(200deg) saturate(.9) brightness(.6)', 'hue-rotate(95deg) saturate(.7) brightness(.55)', 'hue-rotate(-18deg) saturate(.75) brightness(.48)',
+  'hue-rotate(305deg) saturate(.6) brightness(.52)', 'saturate(0) brightness(.5)', 'hue-rotate(178deg) saturate(.75) brightness(.62)'];
+const extra = clientsBig.map((c, i) => ({ name: c.name, logo: c.logo ? `/images/clients/${c.logo}` : '', ink: c.logo ? (c.ink ?? 'dark') : 'word', tint: XT[i % XT.length], more: false }));
+---
+<section class="vz" data-vz data-clients={JSON.stringify(clients)} data-extra={JSON.stringify(extra)} aria-labelledby="vz-title">
+  <div class="vz__track">
+    <div class="vz__stage">
+      <div class="vz__skyrig" aria-hidden="true">
+        <img class="vz__sky" src="/images/lab/yard/sky-1840.webp" width="1840" height="724" alt="" loading="lazy" decoding="async" />
+        <i class="vz__haze"></i>
+      </div>
+      <img class="vz__still" src="/images/guide-port-yard-1280.webp" srcset="/images/guide-port-yard-960.webp 960w, /images/guide-port-yard-1280.webp 1280w" sizes="100vw" width="1280" height="853" alt="" loading="lazy" decoding="async" />
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/images/lab/yard/first-old-tall.avif" type="image/avif" />
+        <source media="(max-aspect-ratio: 1/1)" srcset="/images/lab/yard/first-old-tall.webp" type="image/webp" />
+        <source srcset="/images/lab/yard/first-old-wide.avif" type="image/avif" />
+        <img class="vz__first" src="/images/lab/yard/first-old-wide.webp" width="960" height="540" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <canvas class="vz__gl" aria-hidden="true"></canvas>
+      <div class="vz__pins" aria-hidden="true">{named.map((c) => <span class="vz__pin" data-ink={c.ink}><img src={c.logo} alt="" loading="lazy" decoding="async" /></span>)}{extra.map((c) => c.logo ? <span class="vz__pin" data-ink={c.ink}><img src={c.logo} alt="" loading="lazy" decoding="async" /></span> : <span class="vz__pin vz__pin--w" data-ink="word"><b>{c.name}</b></span>)}</div>
+      <p class="vz__glow" data-vz-glow aria-hidden="true">Trusted by <b>450+</b> importers</p>
+      {[0, 1].map(() => (
+        <div class="vz__tag" data-vz-tag aria-hidden="true"><i class="vz__br"><b></b><b></b><b></b><b></b></i><i class="vz__lead"></i><p class="vz__name"><span class="vz__nk" data-k></span><strong data-n></strong></p></div>
+      ))}
+      <div class="vz__head wrap"><PartnersHead id="vz-title" /></div>
+      <div class="vz__trust" data-vz-trust>
+        <p class="vz__kick">Clients &amp; partners</p>
+        <p class="vz__line">The partners who put their trust in us</p><!-- painted on the aisle floor too (ROAD) -->
+        <p class="vz__sub">{named.length} of the 450+ importers whose cargo we clear at Chattogram. Their boxes line this aisle.</p>
+      </div>
+      <p class="vz__read" aria-hidden="true"><span class="vz__dot"></span><span data-vz-read>Block H · Chattogram</span></p>
+      <ul class="vz__list">{clients.map((b) => <li>{b.name}</li>)}{extra.map((b) => <li>{b.name}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import './yard-boot';
+</script>
+
+<style>
+  .vz { --band: #0A1222; --glow: 255 186 84; position: relative; z-index: 6; background: var(--band); color: var(--on-dark); }
+  :global([data-theme='dark']) .vz { --band: #070D1A; }
+  .vz__track { position: relative; }
+  .vz__stage { position: relative; height: min(86svh, 52rem); overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #7FA7C9, #E9C8A2 58%, #9c9384); }
+  /* handing over: no band behind the stage, so the products stage shows through as this one fades */
+  .vz.is-live.is-out { background: transparent; }
+  .vz.is-live .vz__track { height: calc(100dvh - var(--header-h) + 600svh + 420px); }
+  .vz.is-live .vz__stage { position: sticky; top: var(--header-h); height: calc(100dvh - var(--header-h)); }
+  /* handing over, the whole section lets clicks through: its empty track still lies over the products stage for the
+     first part of that pinned stretch (the ceramic box the scroll opens there, the load list) */
+  .vz.is-out, .vz.is-out .vz__stage { pointer-events: none; }
+
+  .vz__skyrig { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 50%; pointer-events: none; display: none; }
+  .vz.is-gl .vz__skyrig { display: block; }
+  .vz__sky { position: absolute; left: 0; top: 0; width: 140%; height: auto; max-width: none; transform-origin: 0 0; }
+  .vz__haze { position: absolute; left: -20%; right: -20%; top: -18vh; height: 36vh; background: linear-gradient(180deg, transparent, rgb(236 200 166 / 0.42) 47%, rgb(228 196 168 / 0.36) 53%, transparent); }
+  /* night (dark theme): the sky photo turned to night over the harbour (the haze colour in the GL follows it) */
+  :global([data-theme='dark']) .vz__sky { filter: brightness(0.36) saturate(0.5) hue-rotate(-14deg); }   /* = NIGHT_SKY in the script */
+  :global([data-theme='dark']) .vz__haze { background: linear-gradient(180deg, transparent, rgb(255 196 140 / 0.09) 47%, rgb(150 170 210 / 0.08) 53%, transparent); }
+  :global([data-theme='dark']) .vz__still { filter: brightness(0.45) saturate(0.75) contrast(1.08) hue-rotate(-12deg); }
+  .vz__gl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.6s; }
+  .vz.is-ready .vz__gl { opacity: 1; }
+  /* round 14: until the boxes are up (a slow line), the stage is plain dark under the heading, never the sky with an
+     empty yard; then sky and boxes come up together */
+  .vz.is-gl .vz__stage::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--band), #1c2230); pointer-events: none; transition: opacity 0.6s; }
+  .vz.is-ready .vz__stage::before { opacity: 0; }
+  /* round 16: and over that dark, as soon as it is in, the aisle's first view as a small photograph, until the boxes are up */
+  .vz__first { display: none; }
+  .vz.is-gl .vz__first { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.035; transition: opacity 0.6s, visibility 0s 0.7s; }
+  .vz.is-ready .vz__first { opacity: 0; visibility: hidden; }
+  :global([data-theme='dark']) .vz__first { filter: saturate(0.7) brightness(0.4) hue-rotate(-12deg); }
+  /* no WebGL / no JS: the site's yard photo */
+  .vz__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vz.is-gl .vz__still { display: none; }
+
+  /* the heading over the first frame; the readout */
+  .vz__head { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding-top: clamp(1.5rem, 1rem + 2vw, 3rem); padding-bottom: 5rem;
+    background: linear-gradient(180deg, rgb(8 14 28 / 0.78), rgb(8 14 28 / 0.5) 60%, transparent); }
+  .vz__head :global(.ph) { margin-bottom: 0; }
+  .vz__head :global(h2) { font-size: var(--step-3); text-shadow: 0 2px 18px rgb(0 0 0 / 0.35); }
+  .vz__read { position: absolute; z-index: 3; left: var(--gutter); bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.5rem 0.85rem; border-radius: 999px;
+    background: rgb(8 14 28 / 0.66); backdrop-filter: blur(6px); font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.05em; text-transform: uppercase; color: var(--on-dark); max-width: calc(100% - 2 * var(--gutter)); }
+  .vz__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px var(--signal); }
+  .vz:not(.is-live) .vz__read { display: none; }
+  .vz.is-out .vz__read { opacity: 0; transition: opacity 0.2s; }
+  .vz__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* the walk's line: who these boxes belong to */
+  .vz__trust { position: absolute; z-index: 3; left: var(--gutter); bottom: 4.4rem; max-width: min(24rem, calc(100% - 2 * var(--gutter)));
+    padding: 0.85rem 1.1rem 0.95rem; border-radius: 14px; background: linear-gradient(135deg, rgb(8 14 28 / 0.74), rgb(8 14 28 / 0.5)); backdrop-filter: blur(8px);
+    border: 1px solid rgb(255 255 255 / 0.08); box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); opacity: 0; visibility: hidden; }
+  .vz__trust p { margin: 0; }
+  .vz__kick { font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; color: var(--signal); }
+  /* the line itself is painted on the aisle floor; here it stays for screen readers */
+  .vz__line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vz__sub { margin-top: 0.35rem !important; font-size: var(--step--1); line-height: 1.4; color: rgb(255 255 255 / 0.8); }
+  .vz:not(.is-live) .vz__trust { display: none; }
+
+  /* a partner in focus: brackets round its mark, its name lit */
+  .vz__tag { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+  /* round 3d: thicker corners, the mark under a warm wash of light, a sweep as it comes into focus */
+  .vz__br { position: absolute; left: 0; top: 0; --c: rgb(var(--glow)); --l: 20px; overflow: hidden; border-radius: 3px;
+    background: radial-gradient(closest-side, rgb(var(--glow) / 0.16), rgb(var(--glow) / 0.05) 70%, transparent); filter: drop-shadow(0 0 6px rgb(var(--glow) / 0.9)); }
+  /* (round 19: the corners are plain lines; as eight gradients their first appearance held a weak phone up for a moment) */
+  .vz__br b { position: absolute; width: var(--l); height: var(--l); border: 0 solid var(--c); }
+  .vz__br b:nth-child(-n + 2) { top: 0; border-top-width: 3px; }
+  .vz__br b:nth-child(n + 3) { bottom: 0; border-bottom-width: 3px; }
+  .vz__br b:nth-child(odd) { left: 0; border-left-width: 3px; }
+  .vz__br b:nth-child(even) { right: 0; border-right-width: 3px; }
+  .vz__br::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgb(255 236 200 / 0.38) 50%, transparent 65%); translate: -120% 0; }
+  .vz__lead { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: rgb(var(--glow)); box-shadow: 0 0 8px rgb(var(--glow) / 0.9); }
+  .vz__name { position: absolute; left: 0; top: 0; margin: 0; display: grid; gap: 0.2rem; white-space: nowrap;
+    padding: 0.5rem 0.85rem 0.6rem; border-radius: 10px; background: linear-gradient(135deg, rgb(10 16 30 / 0.86), rgb(10 16 30 / 0.72)); backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--glow) / 0.6); box-shadow: 0 0 0 1px rgb(var(--glow) / 0.12), 0 0 26px rgb(var(--glow) / 0.38), 0 10px 26px rgb(0 0 0 / 0.35); }
+  .vz__nk { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--glow)); }
+  .vz__nk::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--glow)); box-shadow: 0 0 8px rgb(var(--glow)); }
+  .vz__name strong { font-size: var(--step-2); font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; color: #FFF8EC;
+    text-shadow: 0 0 18px rgb(var(--glow) / 0.45); }
+  .vz__tag.is-in .vz__br { animation: vz-focus 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .vz__tag.is-in .vz__br::after { animation: vz-sweep 0.9s 0.25s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .vz__tag.is-in .vz__name { animation: vz-name 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .vz__tag.is-in .vz__lead { animation: vz-lead 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes vz-focus { from { scale: 1.18; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes vz-sweep { from { translate: -120% 0; } to { translate: 120% 0; } }
+  @keyframes vz-name { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes vz-lead { from { opacity: 0; } to { opacity: 1; } }
+  .vz:not(.is-live) .vz__tag, .vz.is-out .vz__tag { display: none; }
+
+  /* from the air: a pin with the partner's mark on one of their boxes */
+  .vz__pins { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .vz__pin { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; background: #F5F1E8; opacity: 0;
+    will-change: transform, opacity;                                  /* painted once, then only moved (round 20) */
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.38), 0 0 0 1px rgb(var(--glow) / 0.65), 0 0 18px rgb(var(--glow) / 0.4); }
+  .vz__pin[data-ink='light'] { background: #0E1A2E; }
+  .vz__pin img { display: block; height: 19px; width: auto; max-width: 96px; object-fit: contain; }
+  .vz__pin::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 12px; margin-left: -0.75px; background: rgb(var(--glow) / 0.9); }
+  .vz__pin::before { content: ''; position: absolute; left: 50%; top: calc(100% + 12px); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: rgb(var(--glow)); box-shadow: 0 0 10px rgb(var(--glow)), 0 0 22px rgb(var(--glow) / 0.6); }
+  .vz__pin--w { background: #0E1A2E; }
+  .vz__pin--w b { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #F5F1E8; white-space: nowrap; }
+  .vz:not(.is-live) .vz__pins, .vz.is-out .vz__pins { display: none; }
+  /* round 11, from the air: the claim, glowing in the band of water beyond the quay (routelights-style title light) */
+  .vz__glow {
+    position: absolute; z-index: 3; left: 0; right: 0; top: 0; margin: 0; padding-inline: var(--gutter); text-align: center; pointer-events: none;
+    opacity: 0; visibility: hidden; will-change: opacity; translate: 0 calc(var(--gy, 80px) - 50%);
+    font-size: var(--gs, 52px); font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; color: #FFF8EC; text-wrap: balance;
+    text-shadow: 0 0 20px rgb(255 214 140 / 0.7), 0 0 56px rgb(240 162 2 / 0.45), 0 2px 14px rgb(4 12 24 / 0.55);
+  }
+  .vz__glow b { font-weight: 700; color: #FFC34D; }
+  .vz__glow::before {
+    content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(64rem, 96%); height: 2.6em; translate: -50% -50%;
+    background: radial-gradient(closest-side, rgb(6 16 30 / 0.56), rgb(6 16 30 / 0.26) 62%, transparent);
+  }
+  .vz:not(.is-live) .vz__glow, .vz.is-out .vz__glow { display: none; }
+  @media (max-width: 640px) {
+    .vz__trust { display: none; }                                   /* the line is on the road; the card would only crowd */
+    .vz__name { padding: 0.4rem 0.65rem 0.45rem; }
+    .vz__name strong { font-size: var(--step-1); }
+    .vz__pin { height: 26px; padding: 0 7px; border-radius: 6px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(var(--glow) / 0.75); }
+    .vz__pin::before { box-shadow: 0 0 5px rgb(var(--glow)); }
+    .vz__glow { text-shadow: 0 0 14px rgb(255 206 120 / 0.6), 0 2px 10px rgb(4 12 24 / 0.6); }
+    .vz__pin img { height: 15px; max-width: 70px; }
+    .vz__pin:nth-child(even) { display: none; }
+  }
+</style>
